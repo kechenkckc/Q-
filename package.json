@@ -49,6 +49,9 @@
       ],
       "icon": "assets/icon.icns",
       "category": "public.app-category.utilities",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
       "artifactName": "${productName}-Mac-${version}-${arch}.${ext}"
     },
     "nsis": {
