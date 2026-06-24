@@ -122,9 +122,18 @@ function clampMinutes(value, fallback) {
 }
 
 function makeIcon() {
-  const iconPath = path.join(__dirname, '..', 'assets', 'tray.ico');
+  const iconPath = path.join(
+    __dirname,
+    '..',
+    'assets',
+    process.platform === 'darwin' ? 'trayTemplate.png' : 'tray.ico'
+  );
   const image = nativeImage.createFromPath(iconPath);
   if (!image.isEmpty()) {
+    if (process.platform === 'darwin') {
+      image.setTemplateImage(true);
+      return image;
+    }
     return image.resize({ width: 16, height: 16 });
   }
   return nativeImage.createFromPath(path.join(__dirname, '..', 'assets', 'icon.ico')).resize({ width: 16, height: 16 });

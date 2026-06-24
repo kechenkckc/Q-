@@ -47,6 +47,7 @@
           ]
         }
       ],
+      "icon": "assets/icon.icns",
       "category": "public.app-category.utilities",
       "artifactName": "${productName}-Mac-${version}-${arch}.${ext}"
     },
