@@ -112,15 +112,23 @@ function getSpriteSheetUrl() {
   return '';
 }
 
+function petWindowSize(size) {
+  return {
+    width: Math.max(380, size + 210),
+    height: size + 260
+  };
+}
+
 function createPetWindow() {
   const display = screen.getPrimaryDisplay().workArea;
   const size = Number(config.petSize) || 180;
+  const windowSize = petWindowSize(size);
 
   petWindow = new BrowserWindow({
-    width: size + 110,
-    height: size + 120,
-    x: display.x + display.width - size - 150,
-    y: display.y + display.height - size - 150,
+    width: windowSize.width,
+    height: windowSize.height,
+    x: display.x + display.width - windowSize.width - 24,
+    y: display.y + display.height - windowSize.height - 24,
     frame: false,
     transparent: true,
     backgroundColor: '#00000000',
@@ -375,7 +383,8 @@ ipcMain.handle('update-config', (_event, patch) => {
   saveConfig();
 
   if (typeof allowed.petSize === 'number') {
-    petWindow?.setSize(allowed.petSize + 110, allowed.petSize + 120);
+    const windowSize = petWindowSize(allowed.petSize);
+    petWindow?.setSize(windowSize.width, windowSize.height);
   }
   if (typeof allowed.alwaysOnTop === 'boolean') {
     petWindow?.setAlwaysOnTop(allowed.alwaysOnTop, 'screen-saver');

@@ -6,6 +6,9 @@ const spritePetImage = document.querySelector('#spritePetImage');
 const stage = document.querySelector('#petStage');
 const wand = document.querySelector('#wand');
 const bubble = document.querySelector('#bubble');
+const alarmReminder = document.querySelector('#alarmReminder');
+const alarmTitle = document.querySelector('#alarmTitle');
+const alarmTime = document.querySelector('#alarmTime');
 
 let mode = 'wand';
 let rubs = 0;
@@ -20,7 +23,9 @@ let lastPointer = { dx: 0, dy: 0 };
 let lastRubAt = 0;
 let pettingState = null;
 let pettingTimer = null;
+let reminderTimer = null;
 const DRAG_THRESHOLD = 10;
+const REMINDER_DURATION = 60000;
 const BUILTIN_POSE_BASE = '../assets/cat-poses/';
 
 const SHEET = { width: 1306, height: 1204 };
@@ -226,15 +231,20 @@ function showBubble(label, duration = 900) {
 
 function showReminder(reminder) {
   stopPetting();
+  clearTimeout(reminderTimer);
+  bubble.classList.remove('show');
   stage.dataset.emote = 'pounce';
   setPose('surprise');
-  showBubble(reminder?.title || '\u8be5\u505a\u4e8b\u5566', 5200);
+  alarmTitle.textContent = reminder?.title || '\u8be5\u505a\u4e8b\u5566';
+  alarmTime.textContent = reminder?.time ? `ALARM ${reminder.time}` : 'ALARM';
+  alarmReminder.classList.remove('show');
+  requestAnimationFrame(() => alarmReminder.classList.add('show'));
   clearTimeout(calmTimer);
-  calmTimer = setTimeout(() => {
+  reminderTimer = setTimeout(() => {
     stage.dataset.emote = 'idle';
     setPose(chooseIdlePose(lastPointer.dx, lastPointer.dy));
-    bubble.classList.remove('show');
-  }, 5200);
+    alarmReminder.classList.remove('show');
+  }, REMINDER_DURATION);
 }
 
 function spawnHeart(x, y) {

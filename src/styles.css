@@ -304,6 +304,151 @@ input {
   transform: translate(-50%, 0) scale(1);
 }
 
+.alarm-reminder {
+  position: absolute;
+  top: calc(50% - var(--pet-size) * .95);
+  left: 50%;
+  width: min(360px, calc(100vw - 24px));
+  min-height: 124px;
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 16px 18px 16px 14px;
+  border: 5px solid var(--ink);
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.62) 0 14%, transparent 15%),
+    repeating-linear-gradient(-36deg, rgba(255,255,255,.18) 0 8px, transparent 8px 17px),
+    var(--accent);
+  color: #fff8e7;
+  box-shadow:
+    0 0 0 6px var(--gold),
+    10px 12px 0 var(--ink),
+    0 24px 28px rgba(32, 29, 25, .24);
+  opacity: 0;
+  transform: translate(-50%, 18px) scale(.86) rotate(-2deg);
+  transform-origin: center bottom;
+  transition: opacity 180ms ease, transform 180ms cubic-bezier(.2, .85, .2, 1.2);
+  pointer-events: none;
+  z-index: 12;
+}
+
+.alarm-reminder.show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1) rotate(-1deg);
+  animation: alarmCardRing 760ms ease-in-out infinite;
+}
+
+.alarm-ears {
+  position: absolute;
+  inset: -28px 44px auto 44px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.alarm-ears span {
+  width: 42px;
+  height: 28px;
+  border: 4px solid var(--ink);
+  border-radius: 999px 999px 12px 12px;
+  background: var(--gold);
+  transform-origin: center bottom;
+}
+
+.alarm-reminder.show .alarm-ears span:first-child {
+  animation: alarmEarLeft 420ms ease-in-out infinite;
+}
+
+.alarm-reminder.show .alarm-ears span:last-child {
+  animation: alarmEarRight 420ms ease-in-out infinite;
+}
+
+.alarm-face {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  border: 5px solid var(--ink);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, var(--ink) 0 5px, transparent 6px),
+    linear-gradient(145deg, #fff8e7 0%, #f7d978 100%);
+  box-shadow: 4px 5px 0 var(--ink);
+}
+
+.alarm-face::before,
+.alarm-face::after {
+  content: "";
+  position: absolute;
+  bottom: -13px;
+  width: 25px;
+  height: 9px;
+  border: 4px solid var(--ink);
+  border-top: 0;
+  background: var(--mint);
+}
+
+.alarm-face::before {
+  left: 7px;
+  transform: rotate(18deg);
+}
+
+.alarm-face::after {
+  right: 7px;
+  transform: rotate(-18deg);
+}
+
+.alarm-hand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  border-radius: 999px;
+  background: var(--ink);
+  transform-origin: center bottom;
+}
+
+.alarm-hand.hour {
+  height: 22px;
+  transform: translate(-50%, -100%) rotate(-38deg);
+}
+
+.alarm-hand.minute {
+  height: 28px;
+  background: var(--accent);
+  transform: translate(-50%, -100%) rotate(76deg);
+}
+
+.alarm-copy {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.alarm-copy strong {
+  display: block;
+  color: #fff8e7;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: 0;
+  text-shadow: 3px 3px 0 var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.alarm-copy small {
+  justify-self: start;
+  padding: 4px 9px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--mint);
+  color: #fff8e7;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
 .heart {
   position: absolute;
   width: 20px;
@@ -797,5 +942,41 @@ input[type="checkbox"] {
   100% {
     opacity: 0;
     transform: translate(-50%, -92px) scale(1.1) rotate(18deg);
+  }
+}
+
+@keyframes alarmCardRing {
+  0%, 100% {
+    transform: translate(-50%, 0) scale(1) rotate(-1deg);
+  }
+  12% {
+    transform: translate(-51%, -2px) scale(1.02) rotate(-4deg);
+  }
+  28% {
+    transform: translate(-49%, 1px) scale(1) rotate(3deg);
+  }
+  44% {
+    transform: translate(-50%, -1px) scale(1.015) rotate(-2deg);
+  }
+  60% {
+    transform: translate(-50%, 0) scale(1) rotate(2deg);
+  }
+}
+
+@keyframes alarmEarLeft {
+  0%, 100% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(14deg) translateY(-3px);
+  }
+}
+
+@keyframes alarmEarRight {
+  0%, 100% {
+    transform: rotate(12deg);
+  }
+  50% {
+    transform: rotate(-14deg) translateY(-3px);
   }
 }
