@@ -9,8 +9,15 @@ const loginInput = document.querySelector('#loginInput');
 const modeButtons = [...document.querySelectorAll('.mode-button')];
 const reminderList = document.querySelector('#reminderList');
 const addReminderButton = document.querySelector('#addReminderButton');
+const focusMinutesInput = document.querySelector('#focusMinutesInput');
+const breakMinutesInput = document.querySelector('#breakMinutesInput');
+const pomodoroCountdown = document.querySelector('#pomodoroCountdown');
+const startFocusButton = document.querySelector('#startFocusButton');
+const startBreakButton = document.querySelector('#startBreakButton');
+const stopPomodoroButton = document.querySelector('#stopPomodoroButton');
 
 let activeConfig;
+let activePomodoro = { running: false, mode: 'focus', remainingMs: 0 };
 
 function render(config) {
   activeConfig = config;
@@ -19,7 +26,10 @@ function render(config) {
   sizeLabel.textContent = size;
   topInput.checked = Boolean(config.alwaysOnTop);
   loginInput.checked = Boolean(config.launchAtLogin);
+  focusMinutesInput.value = config.pomodoro?.focusMinutes || 25;
+  breakMinutesInput.value = config.pomodoro?.breakMinutes || 5;
   renderReminders(config.reminders || []);
+  renderPomodoro(activePomodoro);
 
   modeButtons.forEach((button) => {
     button.classList.toggle('active', button.dataset.mode === (config.interactionMode || 'wand'));
@@ -95,6 +105,37 @@ async function saveReminders(reminders) {
   render(await window.desktopPet.updateConfig({ reminders }));
 }
 
+function formatDuration(ms) {
+  const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+function renderPomodoro(state) {
+  activePomodoro = state || activePomodoro;
+  const fallbackMinutes = activePomodoro.mode === 'break'
+    ? Number(breakMinutesInput.value || 5)
+    : Number(focusMinutesInput.value || 25);
+  pomodoroCountdown.textContent = activePomodoro.running
+    ? formatDuration(activePomodoro.remainingMs)
+    : `${String(fallbackMinutes).padStart(2, '0')}:00`;
+  pomodoroCountdown.dataset.mode = activePomodoro.mode || 'focus';
+  startFocusButton.classList.toggle('active-timer', activePomodoro.running && activePomodoro.mode === 'focus');
+  startBreakButton.classList.toggle('active-timer', activePomodoro.running && activePomodoro.mode === 'break');
+  stopPomodoroButton.disabled = !activePomodoro.running;
+}
+
+async function savePomodoroDurations() {
+  render(await window.desktopPet.updateConfig({
+    pomodoro: {
+      focusMinutes: Number(focusMinutesInput.value),
+      breakMinutes: Number(breakMinutesInput.value)
+    }
+  }));
+  renderPomodoro(await window.desktopPet.getPomodoro());
+}
+
 uploadButton.addEventListener('click', async () => {
   render(await window.desktopPet.selectPetImage());
 });
@@ -123,6 +164,23 @@ topInput.addEventListener('change', async () => {
 
 loginInput.addEventListener('change', async () => {
   render(await window.desktopPet.updateConfig({ launchAtLogin: loginInput.checked }));
+});
+
+focusMinutesInput.addEventListener('change', savePomodoroDurations);
+breakMinutesInput.addEventListener('change', savePomodoroDurations);
+
+startFocusButton.addEventListener('click', async () => {
+  await savePomodoroDurations();
+  renderPomodoro(await window.desktopPet.startPomodoro('focus'));
+});
+
+startBreakButton.addEventListener('click', async () => {
+  await savePomodoroDurations();
+  renderPomodoro(await window.desktopPet.startPomodoro('break'));
+});
+
+stopPomodoroButton.addEventListener('click', async () => {
+  renderPomodoro(await window.desktopPet.stopPomodoro());
 });
 
 addReminderButton.addEventListener('click', async () => {
@@ -169,6 +227,8 @@ reminderList.addEventListener('change', async (event) => {
 });
 
 window.desktopPet.getConfig().then(render);
+window.desktopPet.getPomodoro().then(renderPomodoro);
+window.desktopPet.onPomodoroUpdated(renderPomodoro);
 window.desktopPet.onConfigUpdated((config) => {
   if (JSON.stringify(config) !== JSON.stringify(activeConfig)) {
     render(config);

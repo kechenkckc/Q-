@@ -7,7 +7,15 @@ contextBridge.exposeInMainWorld('desktopPet', {
   selectPetSpriteSheet: () => ipcRenderer.invoke('select-pet-sprite-sheet'),
   updateConfig: (patch) => ipcRenderer.invoke('update-config', patch),
   resetPet: () => ipcRenderer.invoke('reset-pet'),
+  getPomodoro: () => ipcRenderer.invoke('get-pomodoro'),
+  startPomodoro: (mode) => ipcRenderer.invoke('start-pomodoro', mode),
+  stopPomodoro: () => ipcRenderer.invoke('stop-pomodoro'),
   movePetWindow: (delta) => ipcRenderer.send('move-pet-window', delta),
+  onPomodoroUpdated: (callback) => {
+    const listener = (_event, state) => callback(state);
+    ipcRenderer.on('pomodoro-updated', listener);
+    return () => ipcRenderer.removeListener('pomodoro-updated', listener);
+  },
   onReminderFired: (callback) => {
     const listener = (_event, reminder) => callback(reminder);
     ipcRenderer.on('reminder-fired', listener);

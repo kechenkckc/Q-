@@ -9,6 +9,7 @@ let petWindow;
 let settingsWindow;
 let tray;
 let reminderTimer;
+let pomodoroTimer;
 const firedReminders = new Set();
 
 const defaultReminders = [
@@ -25,7 +26,17 @@ let config = {
   interactionMode: 'pet',
   alwaysOnTop: true,
   launchAtLogin: false,
-  reminders: defaultReminders
+  reminders: defaultReminders.map((reminder) => ({ ...reminder })),
+  pomodoro: {
+    focusMinutes: 25,
+    breakMinutes: 5
+  }
+};
+
+let pomodoroState = {
+  running: false,
+  mode: 'focus',
+  endsAt: 0
 };
 
 const text = {
@@ -43,11 +54,13 @@ const text = {
 function loadConfig() {
   try {
     if (fs.existsSync(configPath)) {
-      config = { ...config, ...JSON.parse(fs.readFileSync(configPath, 'utf8')) };
+      const loaded = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+      config = { ...config, ...loaded };
       config.petSpriteSheet = '';
       config.petImage = '';
       config.interactionMode = 'pet';
       config.reminders = normalizeReminders(config.reminders, true);
+      config.pomodoro = normalizePomodoro(config.pomodoro);
       saveConfig();
     }
   } catch {
@@ -58,6 +71,7 @@ function loadConfig() {
 function saveConfig() {
   fs.mkdirSync(userData, { recursive: true });
   config.reminders = normalizeReminders(config.reminders);
+  config.pomodoro = normalizePomodoro(config.pomodoro);
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2));
 }
 
@@ -90,6 +104,21 @@ function normalizeReminders(reminders, useDefaults = false) {
       };
     })
     .slice(0, 24);
+}
+
+function normalizePomodoro(pomodoro) {
+  return {
+    focusMinutes: clampMinutes(pomodoro?.focusMinutes, 25),
+    breakMinutes: clampMinutes(pomodoro?.breakMinutes, 5)
+  };
+}
+
+function clampMinutes(value, fallback) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) {
+    return fallback;
+  }
+  return Math.min(180, Math.max(1, Math.round(number)));
 }
 
 function makeIcon() {
@@ -270,7 +299,8 @@ function fireReminder(reminder) {
   const payload = {
     id: reminder.id,
     title: reminder.title,
-    time: reminder.time
+    time: reminder.time,
+    source: reminder.source || 'reminder'
   };
 
   petWindow?.webContents.send('reminder-fired', payload);
@@ -290,6 +320,75 @@ function startReminderTimer() {
   reminderTimer = setInterval(checkReminders, 15000);
 }
 
+function publicPomodoroState() {
+  return {
+    ...pomodoroState,
+    remainingMs: pomodoroState.running ? Math.max(0, pomodoroState.endsAt - Date.now()) : 0
+  };
+}
+
+function broadcastPomodoro() {
+  const next = publicPomodoroState();
+  settingsWindow?.webContents.send('pomodoro-updated', next);
+}
+
+function startPomodoro(mode = pomodoroState.mode) {
+  const nextMode = mode === 'break' ? 'break' : 'focus';
+  const minutes = nextMode === 'break' ? config.pomodoro.breakMinutes : config.pomodoro.focusMinutes;
+  pomodoroState = {
+    running: true,
+    mode: nextMode,
+    endsAt: Date.now() + minutes * 60 * 1000
+  };
+  broadcastPomodoro();
+  return publicPomodoroState();
+}
+
+function stopPomodoro() {
+  pomodoroState = {
+    ...pomodoroState,
+    running: false,
+    endsAt: 0
+  };
+  broadcastPomodoro();
+  return publicPomodoroState();
+}
+
+function completePomodoro() {
+  const completedMode = pomodoroState.mode;
+  pomodoroState = {
+    running: false,
+    mode: completedMode === 'focus' ? 'break' : 'focus',
+    endsAt: 0
+  };
+  const title = completedMode === 'focus'
+    ? '\u756a\u8304\u65f6\u95f4\u5230\uff0c\u4f11\u606f\u4e00\u4e0b'
+    : '\u4f11\u606f\u7ed3\u675f\uff0c\u5f00\u59cb\u4e13\u6ce8';
+  fireReminder({
+    id: `pomodoro-${completedMode}-${Date.now()}`,
+    title,
+    time: '',
+    source: 'pomodoro'
+  });
+  broadcastPomodoro();
+}
+
+function checkPomodoro() {
+  if (!pomodoroState.running) {
+    return;
+  }
+  if (Date.now() >= pomodoroState.endsAt) {
+    completePomodoro();
+    return;
+  }
+  broadcastPomodoro();
+}
+
+function startPomodoroTimer() {
+  clearInterval(pomodoroTimer);
+  pomodoroTimer = setInterval(checkPomodoro, 1000);
+}
+
 app.whenReady().then(() => {
   loadConfig();
   app.setLoginItemSettings({ openAtLogin: config.launchAtLogin });
@@ -297,6 +396,7 @@ app.whenReady().then(() => {
   createSettingsWindow();
   createTray();
   startReminderTimer();
+  startPomodoroTimer();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -375,6 +475,9 @@ ipcMain.handle('update-config', (_event, patch) => {
   if (Array.isArray(patch.reminders)) {
     allowed.reminders = normalizeReminders(patch.reminders);
   }
+  if (typeof patch.pomodoro === 'object' && patch.pomodoro) {
+    allowed.pomodoro = normalizePomodoro({ ...config.pomodoro, ...patch.pomodoro });
+  }
   if (['wand', 'pet', 'shy'].includes(patch.interactionMode)) {
     allowed.interactionMode = patch.interactionMode;
   }
@@ -399,8 +502,15 @@ ipcMain.handle('update-config', (_event, patch) => {
   }
 
   broadcastConfig();
+  broadcastPomodoro();
   return publicConfig();
 });
+
+ipcMain.handle('get-pomodoro', () => publicPomodoroState());
+
+ipcMain.handle('start-pomodoro', (_event, mode) => startPomodoro(mode));
+
+ipcMain.handle('stop-pomodoro', () => stopPomodoro());
 
 ipcMain.handle('reset-pet', () => {
   config.petImage = '';

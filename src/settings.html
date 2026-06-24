@@ -66,6 +66,31 @@
         </label>
       </section>
 
+      <section class="panel pomodoro-panel">
+        <header class="panel-heading">
+          <div>
+            <p class="eyebrow">pomodoro timer</p>
+            <h2>&#30058;&#33540;&#38393;&#38047;</h2>
+          </div>
+          <strong id="pomodoroCountdown" class="pomodoro-countdown">25:00</strong>
+        </header>
+        <div class="pomodoro-grid">
+          <label class="number-field">
+            <span>&#19987;&#27880;</span>
+            <input id="focusMinutesInput" type="number" min="1" max="180" step="1" />
+          </label>
+          <label class="number-field">
+            <span>&#20241;&#24687;</span>
+            <input id="breakMinutesInput" type="number" min="1" max="180" step="1" />
+          </label>
+        </div>
+        <div class="pomodoro-actions">
+          <button id="startFocusButton" class="primary-button" type="button">&#24320;&#22987;&#19987;&#27880;</button>
+          <button id="startBreakButton" class="ghost-button" type="button">&#24320;&#22987;&#20241;&#24687;</button>
+          <button id="stopPomodoroButton" class="ghost-button" type="button">&#20572;&#27490;</button>
+        </div>
+      </section>
+
       <section class="panel reminders-panel">
         <header class="panel-heading">
           <div>

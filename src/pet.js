@@ -25,6 +25,7 @@ let lastRubAt = 0;
 let pettingState = null;
 let pettingTimer = null;
 let reminderTimer = null;
+let alarmPoseTimer = null;
 const DRAG_THRESHOLD = 10;
 const REMINDER_DURATION = 60000;
 const BUILTIN_POSE_BASE = '../assets/cat-poses/';
@@ -232,7 +233,10 @@ function showBubble(label, duration = 900) {
 
 function hideReminder() {
   clearTimeout(reminderTimer);
+  clearInterval(alarmPoseTimer);
   reminderTimer = null;
+  alarmPoseTimer = null;
+  stage.dataset.alarm = 'false';
   stage.dataset.emote = 'idle';
   setPose(chooseIdlePose(lastPointer.dx, lastPointer.dy));
   alarmReminder.classList.remove('show');
@@ -241,11 +245,23 @@ function hideReminder() {
 function showReminder(reminder) {
   stopPetting();
   clearTimeout(reminderTimer);
+  clearInterval(alarmPoseTimer);
   bubble.classList.remove('show');
+  stage.dataset.alarm = 'true';
   stage.dataset.emote = 'pounce';
-  setPose('surprise');
+  const alarmPoses = reminder?.source === 'pomodoro'
+    ? ['stand', 'lookup', 'stretch', 'pounce']
+    : ['surprise', 'pounce', 'lookup', 'stand'];
+  let alarmPoseIndex = 0;
+  setPose(alarmPoses[alarmPoseIndex]);
+  alarmPoseTimer = setInterval(() => {
+    alarmPoseIndex = (alarmPoseIndex + 1) % alarmPoses.length;
+    setPose(alarmPoses[alarmPoseIndex]);
+  }, 420);
   alarmTitle.textContent = reminder?.title || '\u8be5\u505a\u4e8b\u5566';
-  alarmTime.textContent = reminder?.time ? `ALARM ${reminder.time}` : 'ALARM';
+  alarmTime.textContent = reminder?.source === 'pomodoro'
+    ? '\u756a\u8304\u95f9\u949f'
+    : (reminder?.time ? `ALARM ${reminder.time}` : 'ALARM');
   alarmReminder.classList.remove('show');
   requestAnimationFrame(() => alarmReminder.classList.add('show'));
   clearTimeout(calmTimer);
@@ -336,6 +352,9 @@ function bouncePetting(event) {
 }
 
 function updatePointer(event) {
+  if (stage.dataset.alarm === 'true') {
+    return;
+  }
   if (pettingState) {
     return;
   }
@@ -412,6 +431,9 @@ stage.addEventListener('contextmenu', (event) => event.preventDefault());
 
 petButton.addEventListener('pointerdown', (event) => {
   event.preventDefault();
+  if (stage.dataset.alarm === 'true') {
+    return;
+  }
   if (event.button === 0 && pettingState) {
     bouncePetting(event);
     return;
