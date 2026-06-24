@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>&#24067;&#20598;&#29483;&#26700;&#23456;</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="pet-body">
+    <main id="petStage" class="pet-stage">
+      <div id="wand" class="wand" aria-hidden="true">
+        <span class="wand-line"></span>
+        <span class="wand-toy"></span>
+      </div>
+      <div id="petButton" class="pet-button">
+        <span id="defaultPet" class="default-pet" aria-hidden="true">
+          <span class="ear left"></span>
+          <span class="ear right"></span>
+          <span class="face">
+            <span class="eye left"></span>
+            <span class="eye right"></span>
+            <span class="mouth"></span>
+          </span>
+          <span class="paw left"></span>
+          <span class="paw right"></span>
+        </span>
+        <span id="spritePet" class="sprite-pet" aria-hidden="true">
+          <img id="spritePetImage" alt="" />
+        </span>
+        <img id="customPet" class="custom-pet" alt="custom pet" />
+      </div>
+      <div id="bubble" class="bubble" aria-hidden="true">&#21877;</div>
+      <div class="shadow"></div>
+    </main>
+    <script src="./pet.js"></script>
+  </body>
+</html>
