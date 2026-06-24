@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>&#30005;&#23376;&#26700;&#23456;&#35774;&#32622;</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="settings-body">
+    <main class="settings-shell">
+      <section class="settings-hero">
+        <div>
+          <p class="eyebrow">floating desktop buddy</p>
+          <h1>&#30005;&#23376;&#26700;&#23456;</h1>
+        </div>
+        <div class="mini-orbit" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="preview-wrap">
+          <div class="preview-grid">
+            <img id="previewImage" alt="preview" />
+            <div id="previewDefault" class="preview-default">
+              <span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button id="uploadButton" class="primary-button">&#19978;&#20256;&#22270;&#29255;</button>
+          <button id="resetButton" class="ghost-button">&#24674;&#22797;&#40664;&#35748;</button>
+        </div>
+      </section>
+
+      <section class="panel controls">
+        <div class="mode-grid" role="radiogroup" aria-label="interaction mode">
+          <button class="mode-button" data-mode="wand">&#9017;&#29483;&#26834;</button>
+          <button class="mode-button" data-mode="pet">&#25720;&#25720;</button>
+          <button class="mode-button" data-mode="shy">&#23475;&#32670;&#36530;&#36991;</button>
+        </div>
+
+        <label class="slider-row">
+          <span>&#23610;&#23544;</span>
+          <input id="sizeInput" type="range" min="96" max="340" step="4" />
+          <strong id="sizeLabel">180</strong>
+        </label>
+
+        <label class="switch-row">
+          <span>
+            <strong>&#24635;&#22312;&#26368;&#21069;</strong>
+            <small>&#35753;&#26700;&#23456;&#19968;&#30452;&#24748;&#28014;&#22312;&#20854;&#20182;&#31383;&#21475;&#19978;&#26041;</small>
+          </span>
+          <input id="topInput" type="checkbox" />
+        </label>
+
+        <label class="switch-row">
+          <span>
+            <strong>&#24320;&#26426;&#33258;&#21551;</strong>
+            <small>&#30331;&#24405; Windows &#21518;&#33258;&#21160;&#20986;&#29616;</small>
+          </span>
+          <input id="loginInput" type="checkbox" />
+        </label>
+      </section>
+
+      <section class="panel reminders-panel">
+        <header class="panel-heading">
+          <div>
+            <p class="eyebrow">daily reminders</p>
+            <h2>&#25552;&#37266;</h2>
+          </div>
+          <button id="addReminderButton" class="ghost-button compact-button" type="button">&#26032;&#22686;</button>
+        </header>
+        <div id="reminderList" class="reminder-list" aria-label="reminders"></div>
+      </section>
+    </main>
+    <script src="./settings.js"></script>
+  </body>
+</html>
