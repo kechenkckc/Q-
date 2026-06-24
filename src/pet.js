@@ -9,6 +9,7 @@ const bubble = document.querySelector('#bubble');
 const alarmReminder = document.querySelector('#alarmReminder');
 const alarmTitle = document.querySelector('#alarmTitle');
 const alarmTime = document.querySelector('#alarmTime');
+const alarmStopButton = document.querySelector('#alarmStopButton');
 
 let mode = 'wand';
 let rubs = 0;
@@ -229,6 +230,14 @@ function showBubble(label, duration = 900) {
   calmTimer = setTimeout(() => bubble.classList.remove('show'), duration);
 }
 
+function hideReminder() {
+  clearTimeout(reminderTimer);
+  reminderTimer = null;
+  stage.dataset.emote = 'idle';
+  setPose(chooseIdlePose(lastPointer.dx, lastPointer.dy));
+  alarmReminder.classList.remove('show');
+}
+
 function showReminder(reminder) {
   stopPetting();
   clearTimeout(reminderTimer);
@@ -240,11 +249,7 @@ function showReminder(reminder) {
   alarmReminder.classList.remove('show');
   requestAnimationFrame(() => alarmReminder.classList.add('show'));
   clearTimeout(calmTimer);
-  reminderTimer = setTimeout(() => {
-    stage.dataset.emote = 'idle';
-    setPose(chooseIdlePose(lastPointer.dx, lastPointer.dy));
-    alarmReminder.classList.remove('show');
-  }, REMINDER_DURATION);
+  reminderTimer = setTimeout(hideReminder, REMINDER_DURATION);
 }
 
 function spawnHeart(x, y) {
@@ -473,6 +478,7 @@ function endDrag(event) {
 
 petButton.addEventListener('pointerup', endDrag);
 petButton.addEventListener('pointercancel', endDrag);
+alarmStopButton.addEventListener('click', hideReminder);
 
 stage.addEventListener('pointerleave', () => {
   stopPetting();

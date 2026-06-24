@@ -115,7 +115,7 @@ function getSpriteSheetUrl() {
 function petWindowSize(size) {
   return {
     width: Math.max(380, size + 210),
-    height: size + 260
+    height: size + 300
   };
 }
 
